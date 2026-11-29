@@ -1,7 +1,7 @@
 node_modules/
 .expo/
 dist/
-lib/
+/functions/lib/
 web-build/
 ios/
 android/
