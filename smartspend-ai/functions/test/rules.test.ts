@@ -53,6 +53,20 @@ describe('tenant isolation', () => {
   });
 });
 
+describe('app start-up: finding my workspaces', () => {
+  it('a member can read their profile, then each workspace and their own member record', async () => {
+    await env.withSecurityRulesDisabled(async (c) => {
+      await setDoc(doc(c.firestore(), 'users/emp2'), { workspaceIds: [W, 'other_ws'] });
+    });
+    const db = as('emp2');
+    await assertSucceeds(getDoc(doc(db, 'users/emp2')));
+    await assertSucceeds(getDoc(doc(db, `workspaces/${W}`)));
+    await assertSucceeds(getDoc(doc(db, `workspaces/${W}/members/emp2`)));
+    // A workspace id listed on the profile but not joined stays unreadable.
+    await assertFails(getDoc(doc(db, 'workspaces/other_ws')));
+  });
+});
+
 describe('role-based access to financial records', () => {
   it('employees only see their own claims', async () => {
     await assertSucceeds(getDoc(doc(as('emp'), `workspaces/${W}/transactions/t_emp`)));

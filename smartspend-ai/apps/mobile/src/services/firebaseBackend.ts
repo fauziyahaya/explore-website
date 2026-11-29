@@ -23,7 +23,7 @@ import {
   getReactNativePersistence,
   type Auth,
 } from 'firebase/auth';
-import { collection, collectionGroup, deleteDoc, doc, getDoc, getDocs, getFirestore, onSnapshot, orderBy, query, setDoc, updateDoc, where, type Firestore } from 'firebase/firestore';
+import { collection, deleteDoc, doc, getDoc, getDocs, getFirestore, onSnapshot, orderBy, query, setDoc, updateDoc, where, type Firestore } from 'firebase/firestore';
 import { getFunctions, httpsCallable, type Functions } from 'firebase/functions';
 import { getDownloadURL, getStorage, ref, uploadBytes, type FirebaseStorage } from 'firebase/storage';
 import { Platform } from 'react-native';
@@ -169,12 +169,19 @@ export class FirebaseBackend implements Backend {
     await setDoc(doc(this.db, `users/${uid}`), JSON.parse(JSON.stringify(rest)), { merge: true });
   }
   async listWorkspaces(uid: string) {
-    const ms = await getDocs(query(collectionGroup(this.db, 'members'), where('uid', '==', uid), where('active', '==', true)));
+    // The server keeps users/{uid}.workspaceIds up to date (createWorkspace, acceptInvites).
+    // Each workspace and the caller's own member doc are then read directly, which the
+    // security rules allow only for active members.
+    const user = await getDoc(doc(this.db, `users/${uid}`));
+    const ids = ((user.exists() ? user.get('workspaceIds') : null) as string[] | null) ?? [];
     const out: Array<{ workspace: Workspace; role: Role }> = [];
-    for (const m of ms.docs) {
-      const wid = m.ref.parent.parent!.id;
-      const ws = await getDoc(doc(this.db, `workspaces/${wid}`)).catch(() => null);
-      if (ws?.exists()) out.push({ workspace: { ...(ws.data() as Workspace), id: wid }, role: (m.data() as Member).role });
+    for (const wid of ids) {
+      try {
+        const [ws, m] = await Promise.all([getDoc(doc(this.db, `workspaces/${wid}`)), getDoc(doc(this.db, `workspaces/${wid}/members/${uid}`))]);
+        if (ws.exists() && m.exists() && (m.data() as Member).active) out.push({ workspace: { ...(ws.data() as Workspace), id: wid }, role: (m.data() as Member).role });
+      } catch {
+        // Removed or deactivated membership: the rules deny the read, so skip it.
+      }
     }
     return out;
   }
