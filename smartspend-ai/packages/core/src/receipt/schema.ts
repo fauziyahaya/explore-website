@@ -5,23 +5,36 @@ import { z } from 'zod';
  * major units as printed on the receipt. Every field is nullable: the model is
  * told to return null rather than guess, and each carries its own confidence.
  */
-const conf = z.number().min(0).max(1);
-const field = <T extends z.ZodTypeAny>(t: T) => z.object({ value: t.nullable(), confidence: conf });
+// Lenient parsing: models sometimes omit a field, send a number as text, or give a
+// confidence slightly outside 0..1. Missing values become null (never guessed).
+const conf = z.preprocess((v) => (typeof v === 'string' ? Number(v) : v), z.number().catch(0)).transform((n) => Math.min(1, Math.max(0, n)));
+const numberish = z.preprocess((v) => {
+  if (typeof v !== 'string') return v;
+  const n = Number(v.replace(/[^0-9.\-]/g, ''));
+  return v.trim() === '' || !Number.isFinite(n) ? null : n;
+}, z.number().nullable());
+const field = <T extends z.ZodTypeAny>(t: T) =>
+  z
+    .object({ value: t.nullable().optional(), confidence: conf.optional() })
+    .optional()
+    .nullable()
+    .transform((f) => ({ value: (f?.value ?? null) as z.output<T> | null, confidence: f?.confidence ?? 0 }));
+const num = () => field(numberish);
 
 export const AiLineItemSchema = z.object({
   description: field(z.string()),
   brand: field(z.string()),
   productCategory: field(z.string()),
-  quantity: field(z.number()),
+  quantity: num(),
   unit: field(z.string()),
   packageSize: field(z.string()),
-  unitPrice: field(z.number()),
-  discount: field(z.number()),
-  total: field(z.number()),
+  unitPrice: num(),
+  discount: num(),
+  total: num(),
 });
 
 export const AiReceiptSchema = z.object({
-  documentType: z.enum(['receipt', 'invoice', 'unknown']),
+  documentType: z.enum(['receipt', 'invoice', 'unknown']).catch('unknown'),
   merchant: field(z.string()),
   merchantAddress: field(z.string()),
   merchantTaxId: field(z.string()),
@@ -29,14 +42,14 @@ export const AiReceiptSchema = z.object({
   time: field(z.string()),
   receiptNumber: field(z.string()),
   currency: field(z.string()),
-  subtotal: field(z.number()),
-  discount: field(z.number()),
-  tax: field(z.number()),
-  serviceCharge: field(z.number()),
-  rounding: field(z.number()),
-  total: field(z.number()),
+  subtotal: num(),
+  discount: num(),
+  tax: num(),
+  serviceCharge: num(),
+  rounding: num(),
+  total: num(),
   paymentMethod: field(z.string()),
-  lineItems: z.array(AiLineItemSchema),
+  lineItems: z.array(AiLineItemSchema).nullish().transform((v) => v ?? []),
 });
 
 export type AiReceipt = z.infer<typeof AiReceiptSchema>;

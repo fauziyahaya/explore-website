@@ -38,4 +38,13 @@ describe('Gemini model fallback', () => {
     await expect(extractReceipt(Buffer.from('img'), 'image/jpeg', { ...opts, geminiModel: 'gemini-2.5-flash', fetchImpl })).rejects.toThrow(/400/);
     expect(n).toBe(1);
   });
+
+  it('when both readers fail, the error names the AI reason first', async () => {
+    const fetchImpl = (async (url: string) =>
+      url.includes('vision')
+        ? new Response('{"error":{"message":"Cloud Vision API has not been used in project 1 before or it is disabled"}}', { status: 403 })
+        : new Response('{"error":{"message":"API key not valid. Please pass a valid API key."}}', { status: 400 })) as unknown as typeof fetch;
+    await expect(extractReceipt(Buffer.from('img'), 'image/jpeg', { ...opts, geminiModel: 'gemini-flash-latest', visionFallback: true, visionToken: async () => 't', fetchImpl }))
+      .rejects.toThrow(/^AI request failed \(400, gemini-flash-latest\): API key not valid.*Backup OCR also failed.*Vision API has not been used/);
+  });
 });

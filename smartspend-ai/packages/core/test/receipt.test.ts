@@ -94,6 +94,20 @@ describe('AI receipt normalisation', () => {
     expect(() => normaliseAiReceipt({ merchant: 'x' }, { model: 'm', today: TODAY })).toThrow();
   });
 
+  it('tolerates newer-model quirks: missing fields, numbers as text, confidence out of range', () => {
+    const raw = aiReceipt() as Record<string, unknown>;
+    delete raw.merchantAddress;
+    delete raw.serviceCharge;
+    raw.total = { value: '73.08', confidence: 1.2 };
+    raw.documentType = 'RECEIPT';
+    const r = normaliseAiReceipt(raw, { model: 'm', today: TODAY });
+    expect(r.total.value).toBe(7308);
+    expect(r.total.confidence).toBe(1);
+    expect(r.merchantAddress.value).toBeNull();
+    expect(r.serviceCharge.value).toBeNull();
+    expect(r.documentType).toBe('unknown');
+  });
+
   it('parses Malaysian date formats strictly', () => {
     expect(normaliseDate('14/10/2026')).toBe('2026-10-14');
     expect(normaliseDate('5-1-26')).toBe('2026-01-05');
