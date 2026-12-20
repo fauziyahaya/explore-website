@@ -69,7 +69,10 @@ export async function extractReceipt(file: Buffer, mimeType: string, opts: Extra
       throw e;
     }
     if (!text.trim()) throw new ExtractionError('No text could be read from this image. Please retake the photo with better lighting.', false);
-    return normaliseAiReceipt(parseOcrText(text), { model: 'cloud-vision+rules', today: opts.today, defaultCurrency: opts.defaultCurrency, rawText: text });
+    const r = normaliseAiReceipt(parseOcrText(text), { model: 'cloud-vision+rules', today: opts.today, defaultCurrency: opts.defaultCurrency, rawText: text });
+    if (geminiError) r.aiFallbackReason = geminiError.message;
+    else if (!opts.geminiApiKey) r.aiFallbackReason = 'No AI key is configured on the server.';
+    return r;
   }
   if (geminiError) throw geminiError;
   throw new ExtractionError('No AI extraction provider is configured (set GEMINI_API_KEY or enable Vision).', false);
@@ -98,26 +101,45 @@ function isModelUnavailable(e: ExtractionError): boolean {
 }
 
 export async function callGemini(file: Buffer, mimeType: string, apiKey: string, model: string, f: Fetch): Promise<unknown> {
+  return callGeminiParts([{ text: RECEIPT_EXTRACTION_PROMPT }, { inline_data: { mime_type: mimeType, data: file.toString('base64') } }], apiKey, model, f);
+}
+
+/** Send the receipt prompt plus content parts; returns the parsed JSON reply. Also used by scripts/check-gemini.ts. */
+export async function callGeminiParts(parts: unknown[], apiKey: string, model: string, f: Fetch = fetch): Promise<unknown> {
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
-  const res = await f(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-    body: JSON.stringify({
-      contents: [{ role: 'user', parts: [{ text: RECEIPT_EXTRACTION_PROMPT }, { inline_data: { mime_type: mimeType, data: file.toString('base64') } }] }],
-      generationConfig: { temperature: 0, responseMimeType: 'application/json', responseSchema: GEMINI_RECEIPT_RESPONSE_SCHEMA },
-    }),
-  });
+  let res: Response;
+  try {
+    res = await f(url, {
+      method: 'POST',
+      // A key pasted with a stray space or newline makes the header invalid, so trim it.
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey.trim() },
+      body: JSON.stringify({
+        contents: [{ role: 'user', parts }],
+        generationConfig: { temperature: 0, responseMimeType: 'application/json', responseSchema: GEMINI_RECEIPT_RESPONSE_SCHEMA },
+      }),
+      signal: AbortSignal.timeout(90_000),
+    });
+  } catch (e) {
+    throw new ExtractionError(`AI request could not be sent (${model}): ${(e as Error).message}`, true);
+  }
   if (!res.ok) {
     const body = await res.text().catch(() => '');
     throw new ExtractionError(`AI request failed (${res.status}, ${model}): ${geminiErrorText(body)}`, res.status >= 500 || res.status === 429, res.status);
   }
-  const json = (await res.json()) as { candidates?: Array<{ content?: { parts?: Array<{ text?: string }> }; finishReason?: string }> };
-  const text = json.candidates?.[0]?.content?.parts?.map((p) => p.text ?? '').join('') ?? '';
-  if (!text) throw new ExtractionError(`Gemini returned no content (${json.candidates?.[0]?.finishReason ?? 'unknown'}).`, true);
+  const json = (await res.json()) as {
+    candidates?: Array<{ content?: { parts?: Array<{ text?: string; thought?: boolean }> }; finishReason?: string }>;
+    promptFeedback?: { blockReason?: string };
+  };
+  const text = (json.candidates?.[0]?.content?.parts ?? []).filter((p) => !p.thought).map((p) => p.text ?? '').join('');
+  if (!text) {
+    const why = json.promptFeedback?.blockReason ?? json.candidates?.[0]?.finishReason ?? 'no reason given';
+    throw new ExtractionError(`AI returned no answer (${model}: ${why}).`, true);
+  }
   try {
-    return JSON.parse(text);
+    // Some models wrap JSON in a ```json fence despite responseMimeType.
+    return JSON.parse(text.replace(/^\s*```(?:json)?\s*/i, '').replace(/\s*```\s*$/, ''));
   } catch {
-    throw new ExtractionError('Gemini returned malformed JSON.', true);
+    throw new ExtractionError(`AI returned text that is not valid JSON (${model}): ${text.slice(0, 120)}`, true);
   }
 }
 

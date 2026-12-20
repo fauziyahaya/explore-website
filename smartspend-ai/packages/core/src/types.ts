@@ -267,6 +267,8 @@ export interface ExtractedReceipt {
   overallConfidence: number;
   model: string;
   rawText?: string;
+  /** Set when the AI reader failed and basic OCR was used instead: why the AI failed. */
+  aiFallbackReason?: string;
 }
 
 export interface ExtractionCheck {

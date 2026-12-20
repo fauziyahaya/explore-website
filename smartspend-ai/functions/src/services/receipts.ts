@@ -9,6 +9,8 @@ export interface ExtractResponse {
   extraction: ExtractedReceipt;
   receipt: { storagePath: string; contentType: string; sha256: string; sizeBytes: number };
   duplicateImageOf: string | null;
+  /** Shown on the review screen, e.g. when the AI reader failed and basic OCR was used. */
+  note?: string;
 }
 
 /**
@@ -39,7 +41,10 @@ export async function processReceipt(ctx: MemberContext, storagePath: string, op
   }
   const extractionRef = db.collection(paths.extractions(ctx.workspace.id)).doc();
   await extractionRef.set({ id: extractionRef.id, storagePath, sha256, contentType, extraction: JSON.parse(JSON.stringify(extraction)), createdBy: ctx.uid, createdAt: nowIso() });
-  return { extractionId: extractionRef.id, extraction, receipt: { storagePath, contentType, sha256, sizeBytes: data.length }, duplicateImageOf };
+  const note = extraction.aiFallbackReason
+    ? `The AI reader didn't work, so basic text recognition was used and fields may be wrong or missing. Please check every field. Reason: ${extraction.aiFallbackReason}`
+    : undefined;
+  return { extractionId: extractionRef.id, extraction, receipt: { storagePath, contentType, sha256, sizeBytes: data.length }, duplicateImageOf, note };
 }
 
 /** Check a draft against existing records before saving (fuzzy duplicate warning for the review screen). */
