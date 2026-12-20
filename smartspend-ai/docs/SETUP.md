@@ -32,7 +32,7 @@ Parameters (asked for at deploy time, or set in `functions/.env.<project>`):
 | Param | Example | Purpose |
 |---|---|---|
 | `GOOGLE_OAUTH_WEB_CLIENT_ID` | `123-abc.apps.googleusercontent.com` | OAuth client for the server auth-code exchange |
-| `GEMINI_MODEL` | `gemini-2.5-flash` | Multimodal model used for receipts (set to the current recommended Flash model) |
+| `GEMINI_MODEL` | `gemini-flash-latest` | Multimodal model used for receipts. If the configured model is retired, the backend falls back to `gemini-flash-latest`, then `gemini-flash-lite-latest` |
 | `VISION_FALLBACK` | `true` | Use Cloud Vision OCR + rules if Gemini fails. Enable the **Cloud Vision API** 💳 |
 | `UPLOAD_RECEIPTS_TO_DRIVE` | `true` | Copy receipts to the user's Drive so Sheets rows link to the evidence |
 

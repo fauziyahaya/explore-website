@@ -28,7 +28,7 @@ const GEMINI_API_KEY = defineSecret('GEMINI_API_KEY');
 const GOOGLE_OAUTH_CLIENT_SECRET = defineSecret('GOOGLE_OAUTH_CLIENT_SECRET');
 const TOKEN_ENCRYPTION_KEY = defineSecret('TOKEN_ENCRYPTION_KEY');
 const GOOGLE_OAUTH_WEB_CLIENT_ID = defineString('GOOGLE_OAUTH_WEB_CLIENT_ID');
-const GEMINI_MODEL = defineString('GEMINI_MODEL', { default: 'gemini-2.5-flash' });
+const GEMINI_MODEL = defineString('GEMINI_MODEL', { default: 'gemini-flash-latest' });
 const VISION_FALLBACK = defineBoolean('VISION_FALLBACK', { default: true });
 const UPLOAD_RECEIPTS_TO_DRIVE = defineBoolean('UPLOAD_RECEIPTS_TO_DRIVE', { default: true });
 

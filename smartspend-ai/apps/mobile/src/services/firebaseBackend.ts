@@ -229,17 +229,24 @@ export class FirebaseBackend implements Backend {
   private async upload(workspaceId: string, localUri: string, contentType: string): Promise<string> {
     const uid = this.auth.currentUser?.uid;
     if (!uid) throw new BackendError('Please sign in again.', 'unauthenticated');
-    const bytes = await new File(localUri).bytes();
     const ext = contentType === 'application/pdf' ? 'pdf' : contentType === 'image/png' ? 'png' : 'jpg';
     const path = `receipts/${workspaceId}/${uid}/${Crypto.randomUUID()}.${ext}`;
-    await uploadBytes(ref(this.storage, path), bytes, { contentType });
+    // React Native can't build a Blob from raw bytes (Firebase's uploadBytes fails with
+    // "Creating blobs from 'ArrayBuffer' ... are not supported"), so load the file as a
+    // native Blob through XMLHttpRequest and upload that.
+    const blob = await readAsBlob(localUri);
+    try {
+      await uploadBytes(ref(this.storage, path), blob, { contentType });
+    } finally {
+      (blob as Blob & { close?: () => void }).close?.();
+    }
     return path;
   }
 
   async extractReceipt(workspaceId: string, file: { uri: string; mimeType: string }): Promise<ExtractResult> {
     // Keep a durable local copy so an offline capture is never lost.
     const local = new File(Paths.document, `receipt-${Date.now()}.${file.mimeType === 'application/pdf' ? 'pdf' : 'jpg'}`);
-    new File(file.uri).copy(local);
+    await new File(file.uri).copy(local);
     if (!this.online) {
       const { emptyExtraction } = await import('./emptyExtraction');
       return {
@@ -365,6 +372,18 @@ export class FirebaseBackend implements Backend {
     });
     return this.flushing;
   }
+}
+
+/** Load a local file (file://…) as a native Blob that Firebase Storage can upload. */
+function readAsBlob(uri: string): Promise<Blob> {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.onload = () => resolve(xhr.response as Blob);
+    xhr.onerror = () => reject(new BackendError('Could not read the receipt photo on this phone. Please try again.', 'file-read'));
+    xhr.responseType = 'blob';
+    xhr.open('GET', uri, true);
+    xhr.send(null);
+  });
 }
 
 /** Remove client-only fields before sending to the callable (server re-derives status, audit, sync…). */

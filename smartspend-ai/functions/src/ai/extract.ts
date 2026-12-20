@@ -21,7 +21,7 @@ export interface ExtractOptions {
 }
 
 export class ExtractionError extends Error {
-  constructor(message: string, readonly retryable: boolean) {
+  constructor(message: string, readonly retryable: boolean, readonly status?: number) {
     super(message);
   }
 }
@@ -42,11 +42,16 @@ export async function extractReceipt(file: Buffer, mimeType: string, opts: Extra
   let geminiError: unknown = null;
 
   if (opts.geminiApiKey) {
-    try {
-      const raw = await callGemini(file, mimeType, opts.geminiApiKey, opts.geminiModel, f);
-      return normaliseAiReceipt(raw, { model: opts.geminiModel, today: opts.today, defaultCurrency: opts.defaultCurrency });
-    } catch (e) {
-      geminiError = e;
+    // Google retires model IDs regularly. If the configured model no longer exists,
+    // fall back to the "latest" aliases, which always point at a current Flash model.
+    for (const model of geminiModelsToTry(opts.geminiModel)) {
+      try {
+        const raw = await callGemini(file, mimeType, opts.geminiApiKey, model, f);
+        return normaliseAiReceipt(raw, { model, today: opts.today, defaultCurrency: opts.defaultCurrency });
+      } catch (e) {
+        geminiError = e;
+        if (!(e instanceof ExtractionError && isModelUnavailable(e))) break;
+      }
     }
   }
   if (opts.visionFallback) {
@@ -56,6 +61,17 @@ export async function extractReceipt(file: Buffer, mimeType: string, opts: Extra
   }
   if (geminiError) throw geminiError instanceof ExtractionError ? geminiError : new ExtractionError(String((geminiError as Error).message ?? geminiError), true);
   throw new ExtractionError('No AI extraction provider is configured (set GEMINI_API_KEY or enable Vision).', false);
+}
+
+export const GEMINI_FALLBACK_MODELS = ['gemini-flash-latest', 'gemini-flash-lite-latest'];
+
+export function geminiModelsToTry(configured: string): string[] {
+  return [...new Set([configured, ...GEMINI_FALLBACK_MODELS].filter(Boolean))];
+}
+
+/** A retired or unknown model ID comes back as 404, or as 400 naming the model. */
+function isModelUnavailable(e: ExtractionError): boolean {
+  return e.status === 404 || (e.status === 400 && /model/i.test(e.message) && /not (found|supported)|deprecated|retired|unknown/i.test(e.message));
 }
 
 export async function callGemini(file: Buffer, mimeType: string, apiKey: string, model: string, f: Fetch): Promise<unknown> {
@@ -70,7 +86,7 @@ export async function callGemini(file: Buffer, mimeType: string, apiKey: string,
   });
   if (!res.ok) {
     const body = await res.text().catch(() => '');
-    throw new ExtractionError(`Gemini request failed (${res.status}): ${body.slice(0, 200)}`, res.status >= 500 || res.status === 429);
+    throw new ExtractionError(`Gemini request failed (${res.status}): ${body.slice(0, 200)}`, res.status >= 500 || res.status === 429, res.status);
   }
   const json = (await res.json()) as { candidates?: Array<{ content?: { parts?: Array<{ text?: string }> }; finishReason?: string }> };
   const text = json.candidates?.[0]?.content?.parts?.map((p) => p.text ?? '').join('') ?? '';
