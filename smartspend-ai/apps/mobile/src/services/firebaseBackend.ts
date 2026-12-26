@@ -317,7 +317,7 @@ export class FirebaseBackend implements Backend {
   async connectGoogle() {
     const { GoogleSignin } = this.googleSignin();
     const g = googleConfig();
-    GoogleSignin.configure({ webClientId: g.webClientId, iosClientId: g.iosClientId, offlineAccess: true, forceCodeForRefreshToken: true, scopes: ['https://www.googleapis.com/auth/spreadsheets', 'https://www.googleapis.com/auth/drive.file'] });
+    GoogleSignin.configure({ webClientId: g.webClientId, iosClientId: g.iosClientId, offlineAccess: true, forceCodeForRefreshToken: true, scopes: ['https://www.googleapis.com/auth/drive.file'] });
     await GoogleSignin.signOut().catch(() => undefined);
     const res = await GoogleSignin.signIn();
     if (res.type !== 'success') throw new BackendError('Google connection was cancelled.', 'cancelled');

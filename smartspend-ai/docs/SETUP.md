@@ -38,8 +38,8 @@ Parameters (asked for at deploy time, or set in `functions/.env.<project>`):
 
 ## 3. Google Cloud OAuth for Sheets & Drive 🔐 ⏳
 1. In the same GCP project: **APIs & Services → enable** Google Sheets API, Google Drive API, Cloud Vision API (optional) and Generative Language API.
-2. **OAuth consent screen**: External, app name "Belanja Bijak", support email, privacy policy URL, terms URL, authorised domain. Scopes: `.../auth/spreadsheets` and `.../auth/drive.file`.
-   - ⏳ `spreadsheets` is a **sensitive scope**, so Google **verification** is required before going public. Allow 1–4 weeks. You'll need a demo video of the consent flow and a privacy policy that explains how Sheets data is used. While testing, add testers under "Test users" (up to 100).
+2. **OAuth consent screen**: External, app name "Belanja Bijak", support email, privacy policy URL, terms URL, authorised domain. Scope: `.../auth/drive.file` only (non-sensitive — the app only touches spreadsheets and files it creates, so no sensitive-scope verification is needed).
+   - While testing, add testers under "Test users" (up to 100). To go public, click **Publish app**; with only non-sensitive scopes Google does at most a short brand check (a few working days, no demo video).
 3. Create OAuth clients:
    - **Web application** → its client ID goes to `GOOGLE_OAUTH_WEB_CLIENT_ID` and `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`; its secret goes to `GOOGLE_OAUTH_CLIENT_SECRET`.
    - **iOS** (bundle id) → `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID`. Put its *reversed* client ID in `GOOGLE_IOS_URL_SCHEME`.

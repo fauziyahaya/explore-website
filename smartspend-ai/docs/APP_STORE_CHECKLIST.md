@@ -60,11 +60,11 @@ Google Cloud console → **Google Auth Platform**:
   - privacy policy and terms links from the table above;
   - authorised domain `smartspend-ai-14211.web.app`.
 - **Audience**: External, Testing. Add yourself and the App Review demo account as test users.
-- **Data access**: `.../auth/spreadsheets` and `.../auth/drive.file`.
+- **Data access**: only `.../auth/drive.file` (non-sensitive: access to files the app creates). Do **not** add `.../auth/spreadsheets`.
 - **Clients**: one Web application client (for the server) and one **iOS** client with bundle ID `my.belanjabijak.app`.
-- When you are ready to open Sheets sync to everyone: **Audience → Publish app**, then complete Google's verification (1–4 weeks; needs a short screen recording of the consent flow).
+- When you are ready to open Sheets sync to everyone: **Audience → Publish app**. With only the non-sensitive `drive.file` scope, Google does at most a short brand check (a few working days, no demo video).
 
-Until verification is approved, only test users can connect Google Sheets. Everything else in the app works for everyone, so this does not block the App Store launch.
+Until the app is published in Google Auth Platform, only test users can connect Google Sheets. Everything else in the app works for everyone, so this does not block the App Store launch.
 
 ## Step 7 — Build the iOS app with EAS 👤
 ```
@@ -107,7 +107,7 @@ In App Store Connect → TestFlight, install the build on your iPhone using the 
   - Screenshots: 6.9" (1320×2868), at least 3. Suggested: Snap → Review → Dashboard → Analytics → Reports.
 - **App Review Information** (Guideline 2.1):
   - Create a demo account, e.g. `appreview.belanjabijak@gmail.com`, with a business workspace filled with sample data, and put its email and password in the sign-in fields.
-  - Notes: "Receipt reading asks for consent before sending the image to Google Gemini. Account deletion: Settings → Delete account. Google Sheets sync is optional and limited to test users until Google verification completes."
+  - Notes: "Receipt reading asks for consent before sending the image to Google Gemini. Account deletion: Settings → Delete account. Google Sheets sync is optional."
 - **Export compliance**: already answered in the build (`ITSAppUsesNonExemptEncryption = false`, standard HTTPS only).
 
 ## Step 10 — Submit 👤

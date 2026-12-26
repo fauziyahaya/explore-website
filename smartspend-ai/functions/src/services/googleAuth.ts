@@ -3,8 +3,13 @@ import { OAuth2Client } from 'google-auth-library';
 import { decrypt, encrypt } from '../lib/crypto';
 import { db, nowIso, paths } from '../lib/firebase';
 
-/** Minimal scopes: Sheets, plus Drive access limited to files this app creates. */
-export const GOOGLE_SCOPES = ['https://www.googleapis.com/auth/spreadsheets', 'https://www.googleapis.com/auth/drive.file'];
+/**
+ * Minimal scope: access only to the files this app creates. That covers the
+ * workspace spreadsheet, report spreadsheets and receipt copies (the Sheets API
+ * accepts drive.file for app-created spreadsheets), so the sensitive
+ * `spreadsheets` scope — and Google's sensitive-scope verification — is not needed.
+ */
+export const GOOGLE_SCOPES = ['https://www.googleapis.com/auth/drive.file'];
 
 export interface GoogleOAuthConfig {
   clientId: string;
