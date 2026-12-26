@@ -9,7 +9,7 @@ Items marked 💳 need a **paid plan or billing**, 🔐 need **credentials you c
    - **Apple**. Needs an Apple Developer Services ID and key 🔐. Firebase → Auth → Apple has the steps.
    - **Google**.
 3. Create **Firestore** (production mode, region `asia-southeast1`) and **Storage** in the same region.
-4. Add an **iOS app** (bundle id = `IOS_BUNDLE_ID`, default `my.smartspend.ai`) and a **Web app**. Copy the web config values into `apps/mobile/.env` (see `apps/mobile/.env.example`).
+4. Add an **iOS app** (bundle id = `IOS_BUNDLE_ID`, default `my.belanjabijak.app`) and a **Web app**. Copy the web config values into `apps/mobile/.env` (see `apps/mobile/.env.example`).
 5. Deploy rules, indexes and functions:
    ```bash
    npm i -g firebase-tools && firebase login
@@ -38,7 +38,7 @@ Parameters (asked for at deploy time, or set in `functions/.env.<project>`):
 
 ## 3. Google Cloud OAuth for Sheets & Drive 🔐 ⏳
 1. In the same GCP project: **APIs & Services → enable** Google Sheets API, Google Drive API, Cloud Vision API (optional) and Generative Language API.
-2. **OAuth consent screen**: External, app name "SmartSpend AI", support email, privacy policy URL, terms URL, authorised domain. Scopes: `.../auth/spreadsheets` and `.../auth/drive.file`.
+2. **OAuth consent screen**: External, app name "Belanja Bijak", support email, privacy policy URL, terms URL, authorised domain. Scopes: `.../auth/spreadsheets` and `.../auth/drive.file`.
    - ⏳ `spreadsheets` is a **sensitive scope**, so Google **verification** is required before going public. Allow 1–4 weeks. You'll need a demo video of the consent flow and a privacy policy that explains how Sheets data is used. While testing, add testers under "Test users" (up to 100).
 3. Create OAuth clients:
    - **Web application** → its client ID goes to `GOOGLE_OAUTH_WEB_CLIENT_ID` and `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID`; its secret goes to `GOOGLE_OAUTH_CLIENT_SECRET`.

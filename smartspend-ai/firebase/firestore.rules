@@ -1,6 +1,6 @@
 rules_version = '2';
 
-// SmartSpend AI — Firestore security rules.
+// Belanja Bijak — Firestore security rules.
 // Multi-tenant isolation: every workspace document is readable only by its
 // active members. Financial records (transactions, audit trail, fingerprints)
 // are written exclusively by Cloud Functions (Admin SDK), which enforce

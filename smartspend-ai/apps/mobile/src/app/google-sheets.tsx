@@ -47,7 +47,7 @@ export default function GoogleSheets() {
           <Icon name="globe" color={connection ? t.positive : t.textSubtle} />
           <Text style={{ flex: 1 }}>{connection ? `Connected${connection.email ? ` as ${connection.email}` : ''}` : 'Not connected'}</Text>
         </View>
-        <Text variant="footnote" color={t.textMuted}>SmartSpend asks only for Google Sheets and access to files it creates in your Drive. Tokens are stored encrypted on our server — never on this phone.</Text>
+        <Text variant="footnote" color={t.textMuted}>Belanja Bijak asks only for Google Sheets and access to files it creates in your Drive. Tokens are stored encrypted on our server — never on this phone.</Text>
         {connection ? (
           <Button title={tr('sheets.disconnect')} variant="ghost" loading={busy === 'disc'} onPress={() => run('disc', async () => { await backend.disconnectGoogle(); await refreshWorkspaces(); setInfo('Google account disconnected. Your spreadsheet stays in your Drive.'); })} />
         ) : (

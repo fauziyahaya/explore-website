@@ -1,11 +1,11 @@
 /**
- * SmartSpend AI — Cloud Functions entry point.
+ * Belanja Bijak — Cloud Functions entry point.
  *
  * All financial writes (transactions, approvals, amendments) go through these
  * callables so that validation, role-based access control, duplicate
  * prevention and the tamper-evident audit trail are enforced server-side.
  */
-import { newId, type ReportType, type Role } from '@smartspend/core';
+import { hasAiConsent, newId, type ReportType, type Role } from '@smartspend/core';
 import { setGlobalOptions } from 'firebase-functions/v2';
 import { onDocumentWritten } from 'firebase-functions/v2/firestore';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
@@ -78,7 +78,7 @@ export const exportMyData = onCall({ ...callOpts, timeoutSeconds: 300, memory: '
 export const deleteMyAccount = onCall({ ...callOpts, timeoutSeconds: 540 }, async (req) => {
   const uid = requireAuth(req);
   if (req.data?.confirm !== 'DELETE') throw new HttpsError('invalid-argument', 'Confirmation required.');
-  return account.deleteAccount(uid);
+  return account.deleteAccount(uid, { includeOwnedBusinesses: req.data?.includeOwnedBusinesses === true });
 });
 
 // ───────────────────────────── Receipts & transactions ─────────────────────────────
@@ -86,12 +86,13 @@ export const deleteMyAccount = onCall({ ...callOpts, timeoutSeconds: 540 }, asyn
 export const extractReceipt = onCall({ ...callOpts, secrets: [GEMINI_API_KEY], timeoutSeconds: 120, memory: '1GiB' }, async (req) => {
   const uid = requireAuth(req);
   const ctx = await requireMember(uid, req.data?.workspaceId, 'transaction.create');
+  const aiAllowed = hasAiConsent((await db.doc(paths.user(uid)).get()).get('consents'));
   return processReceipt(ctx, str(req.data?.storagePath, 'File', 300), {
     geminiApiKey: GEMINI_API_KEY.value() || undefined,
     geminiModel: GEMINI_MODEL.value(),
     visionFallback: VISION_FALLBACK.value(),
     today: todayMY(),
-  });
+  }, aiAllowed);
 });
 
 export const checkDuplicate = onCall(callOpts, async (req) => {

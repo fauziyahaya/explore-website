@@ -1,10 +1,11 @@
 import { GENESIS_HASH, verifyChain, type AuditEvent, type Transaction } from '@smartspend/core';
 import ExcelJS from 'exceljs';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { bucket, db, paths } from '../src/lib/firebase';
+import { auth, bucket, db, paths } from '../src/lib/firebase';
 import { renderPdf } from '../src/render/pdf';
 import { renderXlsx } from '../src/render/xlsx';
 import { renderEvidenceZip } from '../src/render/zip';
+import { deleteAccount } from '../src/services/account';
 import { processReceipt } from '../src/services/receipts';
 import { buildReportForWorkspace } from '../src/services/reports';
 import { MemorySheetsApi } from '../src/services/sheetsApi';
@@ -113,7 +114,7 @@ describe('Google Sheets synchronisation (in-memory Sheets API)', () => {
     const first = await runSyncWithLease('ws_biz_test', async () => api, { uploadReceipts: false });
     if (typeof first === 'string') throw new Error(first);
     const book = api.books.get(created.spreadsheetId)!;
-    expect(book.title).toBe('SmartSpend AI — Ujian Trading Sdn. Bhd. — Financial Records');
+    expect(book.title).toBe('Belanja Bijak — Ujian Trading Sdn. Bhd. — Financial Records');
     expect([...book.tabs.keys()]).toHaveLength(9);
     const txRows = book.tabs.get('Transactions')!.length - 1;
     const approvedOrSuperseded = (await db.collection(paths.transactions('ws_biz_test')).get()).docs.filter((d) => ['approved', 'superseded'].includes(d.get('status'))).length;
@@ -180,6 +181,19 @@ describe('receipt extraction pipeline (storage emulator + mocked Gemini)', () =>
     expect(again.duplicateImageOf).toBe('tx_with_receipt_1');
   });
 
+  it('sends nothing to the AI when the user has not consented (Guideline 5.1.2(i))', async () => {
+    const path = 'receipts/ws_personal_test/solo/no-consent.jpg';
+    await bucket().file(path).save(Buffer.from('another-fake-jpeg'), { contentType: 'image/jpeg' });
+    const calls: string[] = [];
+    const fetchImpl = (async (url: string) => { calls.push(String(url)); return new Response('{}', { status: 500 }); }) as unknown as typeof fetch;
+    const res = await processReceipt(personal.solo!, path, { geminiApiKey: 'k', geminiModel: 'gemini-test', visionFallback: true, today: '2026-10-23', fetchImpl }, false);
+    expect(calls).toEqual([]);
+    expect(res.extraction.model).toBe('manual');
+    expect(res.extraction.total.value).toBeNull();
+    expect(res.receipt.sha256).toHaveLength(64);
+    expect(res.note).toMatch(/turned off/);
+  });
+
   it("refuses to process another user's upload", async () => {
     await expect(processReceipt(personal.solo!, 'receipts/ws_biz_test/emp1/x.jpg', { geminiModel: 'g', visionFallback: false, today: '2026-10-23' })).rejects.toMatchObject({ code: 'permission-denied' });
   });
@@ -211,5 +225,20 @@ describe('reports from recorded data', () => {
 
   it('personal workspaces cannot generate business-only statements', async () => {
     await expect(buildReportForWorkspace(personal.solo!, 'profit_and_loss', { from: '2026-10-01', to: '2026-10-31' }, null)).rejects.toMatchObject({ code: 'failed-precondition' });
+  });
+});
+
+describe('account deletion (Guideline 5.1.1(v))', () => {
+  it('asks for a second confirmation before deleting a business the user owns, then deletes everything', async () => {
+    await seedWorkspace('ws_biz_delete', 'business', [['delowner', 'owner']]);
+    await auth().createUser({ uid: 'delowner', email: 'delowner@example.com' });
+    await db.doc(paths.user('delowner')).set({ workspaceIds: ['ws_biz_delete'] });
+    await expect(deleteAccount('delowner')).rejects.toMatchObject({ code: 'failed-precondition', details: { reason: 'owns_business' } });
+    expect((await db.doc(paths.workspace('ws_biz_delete')).get()).exists).toBe(true);
+
+    await deleteAccount('delowner', { includeOwnedBusinesses: true });
+    expect((await db.doc(paths.workspace('ws_biz_delete')).get()).exists).toBe(false);
+    expect((await db.doc(paths.user('delowner')).get()).exists).toBe(false);
+    await expect(auth().getUser('delowner')).rejects.toBeTruthy();
   });
 });

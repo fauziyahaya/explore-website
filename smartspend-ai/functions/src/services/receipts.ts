@@ -1,4 +1,4 @@
-import { findDuplicates, sha256Hex, type ExtractedReceipt, type Transaction } from '@smartspend/core';
+import { emptyExtraction, findDuplicates, sha256Hex, type ExtractedReceipt, type Transaction } from '@smartspend/core';
 import { HttpsError } from 'firebase-functions/v2/https';
 import { extractReceipt, ExtractionError, type ExtractOptions } from '../ai/extract';
 import type { MemberContext } from '../lib/authz';
@@ -19,7 +19,7 @@ export interface ExtractResponse {
  * and keep the raw extraction for audit. Nothing is saved as a transaction
  * until the user reviews and confirms.
  */
-export async function processReceipt(ctx: MemberContext, storagePath: string, opts: Omit<ExtractOptions, 'defaultCurrency'>): Promise<ExtractResponse> {
+export async function processReceipt(ctx: MemberContext, storagePath: string, opts: Omit<ExtractOptions, 'defaultCurrency'>, aiAllowed = true): Promise<ExtractResponse> {
   const prefix = `receipts/${ctx.workspace.id}/${ctx.uid}/`;
   if (!storagePath.startsWith(prefix) || storagePath.includes('..')) throw new HttpsError('permission-denied', 'You can only process your own uploads.');
   const file = bucket().file(storagePath);
@@ -32,6 +32,16 @@ export async function processReceipt(ctx: MemberContext, storagePath: string, op
   const sameImage = await db.collection(paths.transactions(ctx.workspace.id)).where('receipt.sha256', '==', sha256).limit(1).get();
   const duplicateImageOf = sameImage.docs.find((d) => !['superseded', 'rejected'].includes(d.get('status')))?.id ?? null;
 
+  // App Store Guideline 5.1.2(i) / PDPA: receipt images go to a third-party AI only with the user's explicit consent.
+  if (!aiAllowed) {
+    return {
+      extractionId: '',
+      extraction: emptyExtraction('manual'),
+      receipt: { storagePath, contentType, sha256, sizeBytes: data.length },
+      duplicateImageOf,
+      note: 'AI receipt reading is turned off, so nothing was sent to the AI. Please enter the details yourself, or turn it on in Settings → Privacy.',
+    };
+  }
   let extraction: ExtractedReceipt;
   try {
     extraction = await extractReceipt(data, contentType, { ...opts, defaultCurrency: ctx.workspace.baseCurrency });

@@ -204,7 +204,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         const hasHw = await LocalAuthentication.hasHardwareAsync();
         const enrolled = await LocalAuthentication.isEnrolledAsync();
         if (!hasHw || !enrolled) return false;
-        const res = await LocalAuthentication.authenticateAsync({ promptMessage: 'Enable Face ID for SmartSpend AI' });
+        const res = await LocalAuthentication.authenticateAsync({ promptMessage: 'Enable Face ID for Belanja Bijak' });
         if (!res.success) return false;
       }
       await value.saveProfile({ biometricLock: on });

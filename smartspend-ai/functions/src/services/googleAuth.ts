@@ -25,7 +25,7 @@ export async function connectGoogle(uid: string, serverAuthCode: string, cfg: Go
   } catch (e) {
     throw new HttpsError('invalid-argument', `Google authorisation failed: ${(e as Error).message}`);
   }
-  if (!tokens.refresh_token) throw new HttpsError('failed-precondition', 'Google did not return offline access. Please disconnect SmartSpend AI in your Google account permissions and try again.');
+  if (!tokens.refresh_token) throw new HttpsError('failed-precondition', 'Google did not return offline access. Please disconnect Belanja Bijak in your Google account permissions and try again.');
   const granted = new Set((tokens.scope ?? '').split(' '));
   const missing = GOOGLE_SCOPES.filter((s) => !granted.has(s));
   if (missing.length) throw new HttpsError('permission-denied', `Please allow access to: ${missing.map((m) => m.split('/').pop()).join(', ')}.`);

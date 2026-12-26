@@ -37,7 +37,7 @@ function addSection(ws: ExcelJS.Worksheet, s: ReportSection, startRow: number): 
 /** XLSX export: Summary sheet + Register sheet + Metadata sheet. */
 export async function renderXlsx(doc: ReportDocument): Promise<Buffer> {
   const wb = new ExcelJS.Workbook();
-  wb.creator = 'SmartSpend AI';
+  wb.creator = 'Belanja Bijak';
   wb.created = new Date(doc.meta.generatedAt);
   wb.title = doc.title;
 

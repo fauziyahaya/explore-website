@@ -96,7 +96,7 @@ export async function syncWorkspace(api: SheetsApi, data: WorkspaceData, opts: {
     if (!opts.uploadReceipts) continue;
     try {
       const file = await readFile(tx.receipt.storagePath);
-      const up = await api.uploadFile(`SmartSpend AI Receipts — ${data.workspace.name}`, receiptFileName(tx), tx.receipt.contentType, file);
+      const up = await api.uploadFile(`Belanja Bijak Receipts — ${data.workspace.name}`, receiptFileName(tx), tx.receipt.contentType, file);
       documentLinks[tx.id] = up.webViewLink;
       tx.receipt = { ...tx.receipt, driveFileId: up.fileId, driveLink: up.webViewLink };
       await db.doc(paths.transaction(data.workspace.id, tx.id)).update({ 'receipt.driveFileId': up.fileId, 'receipt.driveLink': up.webViewLink });

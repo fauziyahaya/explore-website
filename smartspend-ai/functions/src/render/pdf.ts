@@ -12,7 +12,7 @@ function weights(section: ReportSection): number[] {
 /** Server-side PDF rendering of a ReportDocument (A4 landscape). */
 export function renderPdf(doc: ReportDocument, logo?: Buffer): Promise<Buffer> {
   return new Promise((resolve, reject) => {
-    const pdf = new PDFDocument({ size: 'A4', layout: 'landscape', margin: 36, info: { Title: doc.title, Author: 'SmartSpend AI', Subject: doc.reference } });
+    const pdf = new PDFDocument({ size: 'A4', layout: 'landscape', margin: 36, info: { Title: doc.title, Author: 'Belanja Bijak', Subject: doc.reference } });
     const chunks: Buffer[] = [];
     pdf.on('data', (c: Buffer) => chunks.push(c));
     pdf.on('end', () => resolve(Buffer.concat(chunks)));

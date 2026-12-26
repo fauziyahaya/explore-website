@@ -60,7 +60,7 @@ const check = (ok: boolean, label: string) => {
 
 async function main() {
   mkdirSync(OUT, { recursive: true });
-  log('# SmartSpend AI — Verification Evidence');
+  log('# Belanja Bijak — Verification Evidence');
   log();
   log(`Generated ${new Date().toISOString()} from **SAMPLE data only** (reference date ${TODAY}). Re-run with \`npm run evidence\`.`);
 

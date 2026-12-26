@@ -60,7 +60,7 @@ export default function Categories() {
                 <Field label="Name (English)" value={name} onChangeText={setName} />
                 <Field label="Nama (Bahasa Malaysia)" value={nameMs} onChangeText={setNameMs} placeholder="Optional" />
                 <SelectField label="Accounting treatment" valueLabel={CLASS_OPTIONS.find((o) => o.value === cls)!.label} onPress={() => setPicker(true)} />
-                <Field label="Keywords for auto-categorisation" value={keywords} onChangeText={setKeywords} placeholder="e.g. courier, poslaju, j&t" help="Comma separated. SmartSpend also learns from your approved choices." />
+                <Field label="Keywords for auto-categorisation" value={keywords} onChangeText={setKeywords} placeholder="e.g. courier, poslaju, j&t" help="Comma separated. Belanja Bijak also learns from your approved choices." />
                 <Button title="Add category" disabled={!name.trim()} onPress={addCategory} />
               </Card>
             </>

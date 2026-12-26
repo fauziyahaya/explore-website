@@ -31,7 +31,7 @@ export const REPORT_TYPES: Array<{ type: ReportType; code: string; title: { en: 
 ];
 
 export const REPORT_DISCLAIMER =
-  'This report was generated from records captured in SmartSpend AI and is prepared on a cash basis unless stated otherwise. ' +
+  'This report was generated from records captured in Belanja Bijak and is prepared on a cash basis unless stated otherwise. ' +
   'It is NOT a certified or audited financial statement, has not been independently reviewed by a professional accountant or auditor, ' +
   'and does not by itself guarantee compliance with LHDN, SSM, MFRS or other regulatory requirements.';
 

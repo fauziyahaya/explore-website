@@ -27,7 +27,7 @@ export function googleConfig() {
 export const isBackendConfigured = () => firebaseConfig() !== null;
 
 export const LEGAL = {
-  privacyPolicyUrl: process.env.EXPO_PUBLIC_PRIVACY_URL ?? 'https://example.com/smartspend/privacy',
-  termsUrl: process.env.EXPO_PUBLIC_TERMS_URL ?? 'https://example.com/smartspend/terms',
-  policyVersion: '2026-10',
+  privacyPolicyUrl: process.env.EXPO_PUBLIC_PRIVACY_URL ?? 'https://smartspend-ai-14211.web.app/privacy',
+  termsUrl: process.env.EXPO_PUBLIC_TERMS_URL ?? 'https://smartspend-ai-14211.web.app/terms',
+  policyVersion: '2026-12',
 };

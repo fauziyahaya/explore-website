@@ -73,7 +73,7 @@ describe('Google Sheets mapping', () => {
   const ctx: SheetContext = { categories: new Map(BUSINESS_CATEGORIES.map((c) => [c.id, c])), dimensionNames: {}, memberNames: {}, documentLinks: {}, syncedAt: '2026-10-23T00:00:00Z' };
 
   it('names the spreadsheet and defines the nine tabs', () => {
-    expect(spreadsheetTitle(ws)).toBe('SmartSpend AI — Teratai Contoh Trading Sdn. Bhd. (Sample) — Financial Records');
+    expect(spreadsheetTitle(ws)).toBe('Belanja Bijak — Teratai Contoh Trading Sdn. Bhd. (Sample) — Financial Records');
     expect(TABS.map((t) => t.name)).toEqual(['Transactions', 'Receipt Line Items', 'Income Records', 'Expense Categories', 'Merchants and Brands', 'Monthly Budgets', 'Financial Summary', 'Audit Trail Export', 'Reporting Data']);
     for (const t of TABS.filter((x) => x.name === 'Transactions')) expect(transactionRow(business[0]!, ctx)).toHaveLength(t.headers.length);
     const withItems = business.find((t) => t.lineItems.length)!;

@@ -11,7 +11,7 @@ export default function Security() {
   const { profile, saveProfile, workspace } = useApp();
   const consents = profile?.consents ?? [];
   const has = (p: string) => consents.some((c) => c.purpose === p && !c.revokedAt);
-  const toggle = (purpose: 'ai_processing' | 'analytics' | 'google_sheets_sync', on: boolean) => {
+  const toggle = (purpose: 'ai_processing' | 'google_sheets_sync', on: boolean) => {
     const now = new Date().toISOString();
     const next = on
       ? [...consents.filter((c) => c.purpose !== purpose), { purpose, version: LEGAL.policyVersion, grantedAt: now }]
@@ -22,11 +22,9 @@ export default function Security() {
     <Screen edges={[]}>
       <SectionHeader title="Consents" />
       <Card style={{ paddingVertical: spacing.xs }}>
-        <SwitchRow title="AI receipt reading" subtitle="Receipt images are processed by Google AI to extract details. Turn off to enter details manually." value={has('ai_processing')} onValueChange={(v) => toggle('ai_processing', v)} />
+        <SwitchRow title="AI receipt reading" subtitle="Receipt images are sent to Google's Gemini AI (Google Cloud) to read the details. Google does not use them to train its models. Turn off to type details yourself." value={has('ai_processing')} onValueChange={(v) => toggle('ai_processing', v)} />
         <Divider />
         <SwitchRow title="Google Sheets sync" subtitle="Copy approved records to a spreadsheet you own." value={has('google_sheets_sync')} onValueChange={(v) => toggle('google_sheets_sync', v)} />
-        <Divider />
-        <SwitchRow title="Anonymous usage analytics" subtitle="Helps improve the app. Never includes financial data." value={has('analytics')} onValueChange={(v) => toggle('analytics', v)} />
       </Card>
       <SectionHeader title="How your data is protected" />
       <Card style={{ gap: spacing.sm }}>
@@ -35,6 +33,7 @@ export default function Security() {
           'Each personal or business workspace is isolated; only its members can read it.',
           'Financial records are written only by our server, which checks your role and records every change in a tamper-evident audit trail.',
           'API keys and Google tokens are kept on the server — never in the app.',
+          'No advertising, no tracking and no analytics SDKs. Your data is never sold.',
           `Records are retained for ${workspace?.retentionYears ?? 7} years for this workspace (Malaysian default: 7).`,
         ].map((s) => <View key={s} style={{ flexDirection: 'row', gap: 8 }}><Text color={t.primary}>•</Text><Text variant="footnote" style={{ flex: 1 }}>{s}</Text></View>)}
       </Card>

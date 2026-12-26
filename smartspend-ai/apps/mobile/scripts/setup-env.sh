@@ -16,7 +16,7 @@ ask() {
   printf '%s=%s\n' "$name" "$value"
 }
 
-echo "SmartSpend AI — connect the app to your Firebase project"
+echo "Belanja Bijak — connect the app to your Firebase project"
 {
   ask EXPO_PUBLIC_FIREBASE_API_KEY "apiKey" "AIzaSyB..."
   ask EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN "authDomain" "smartspend-ai-14211.firebaseapp.com"

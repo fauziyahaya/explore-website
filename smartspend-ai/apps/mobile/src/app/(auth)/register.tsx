@@ -26,7 +26,7 @@ export default function Register() {
     try {
       await backend.register(name, email, password);
       const at = new Date().toISOString();
-      await saveProfile({ displayName: name, email, consents: (['privacy_policy', 'terms', 'ai_processing'] as const).map((purpose) => ({ purpose, version: LEGAL.policyVersion, grantedAt: at })) });
+      await saveProfile({ displayName: name, email, consents: (['privacy_policy', 'terms'] as const).map((purpose) => ({ purpose, version: LEGAL.policyVersion, grantedAt: at })) });
       router.replace('/');
     } catch (e) {
       setError((e as Error).message);

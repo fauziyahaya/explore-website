@@ -115,17 +115,19 @@ export async function exportUserData(uid: string) {
 
 /**
  * Account deletion (App Store Guideline 5.1.1(v)). Personal workspaces and
- * receipts owned by the user are deleted. A business the user solely owns
- * must be transferred or closed first, because its records may be subject to
- * statutory retention (7 years). Memberships elsewhere are deactivated and
- * the member's personal details anonymised; business records they created
- * remain with the business as required for audit.
+ * receipts owned by the user are deleted. Business workspaces the user owns
+ * are deleted only after a second, explicit confirmation
+ * (includeOwnedBusinesses), because other members lose access and the owner
+ * may have a statutory duty to keep those records (usually 7 years) — the app
+ * tells them to export first. Memberships elsewhere are deactivated and the
+ * member's personal details anonymised; business records they created remain
+ * with that business as required for audit.
  */
-export async function deleteAccount(uid: string) {
+export async function deleteAccount(uid: string, opts: { includeOwnedBusinesses?: boolean } = {}) {
   const owned = await db.collection('workspaces').where('ownerUid', '==', uid).get();
   const businesses = owned.docs.filter((d) => d.get('type') === 'business' && !d.get('isSample'));
-  if (businesses.length) {
-    throw new HttpsError('failed-precondition', `You own ${businesses.length} business workspace(s). Transfer ownership or close the business (subject to its record-retention policy) before deleting your account.`, { workspaces: businesses.map((b) => b.id) });
+  if (businesses.length && !opts.includeOwnedBusinesses) {
+    throw new HttpsError('failed-precondition', `You own ${businesses.length === 1 ? 'a business workspace' : `${businesses.length} business workspaces`} (${businesses.map((b) => b.get('name')).join(', ')}). Deleting your account also permanently deletes ${businesses.length === 1 ? 'it' : 'them'}, including records your team can see.`, { reason: 'owns_business', workspaces: businesses.map((b) => ({ id: b.id, name: b.get('name') })) });
   }
   for (const ws of owned.docs) {
     await db.recursiveDelete(ws.ref);

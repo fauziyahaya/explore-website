@@ -1,16 +1,16 @@
 import type { ExpoConfig } from 'expo/config';
 
 /**
- * SmartSpend AI — Expo app configuration (iOS-first, Android-ready).
+ * Belanja Bijak — Expo app configuration (iOS-first, Android-ready).
  * Public identifiers come from EXPO_PUBLIC_* / build env (see .env.example).
  */
-const IOS_BUNDLE_ID = process.env.IOS_BUNDLE_ID ?? 'my.smartspend.ai';
+const IOS_BUNDLE_ID = process.env.IOS_BUNDLE_ID ?? 'my.belanjabijak.app';
 const GOOGLE_IOS_URL_SCHEME = process.env.GOOGLE_IOS_URL_SCHEME; // reversed iOS client id, e.g. com.googleusercontent.apps.123-abc
 
 const config: ExpoConfig = {
-  name: 'SmartSpend AI',
-  slug: 'smartspend-ai',
-  scheme: 'smartspend',
+  name: 'Belanja Bijak',
+  slug: 'belanja-bijak',
+  scheme: 'belanjabijak',
   version: '1.0.0',
   orientation: 'portrait',
   icon: './assets/icon.png',
@@ -22,9 +22,9 @@ const config: ExpoConfig = {
     usesAppleSignIn: true,
     config: { usesNonExemptEncryption: false },
     infoPlist: {
-      NSCameraUsageDescription: 'SmartSpend AI uses the camera to photograph receipts and invoices so their details can be recorded.',
-      NSPhotoLibraryUsageDescription: 'SmartSpend AI lets you import receipt photos and screenshots from your library.',
-      NSFaceIDUsageDescription: 'SmartSpend AI uses Face ID to protect your financial records.',
+      NSCameraUsageDescription: 'Belanja Bijak uses the camera to photograph receipts and invoices so their details can be recorded.',
+      NSPhotoLibraryUsageDescription: 'Belanja Bijak lets you import receipt photos and screenshots from your library.',
+      NSFaceIDUsageDescription: 'Belanja Bijak uses Face ID to protect your financial records.',
       CFBundleAllowMixedLocalizations: true,
       CFBundleLocalizations: ['en', 'ms'],
       ITSAppUsesNonExemptEncryption: false,
@@ -37,6 +37,8 @@ const config: ExpoConfig = {
         { NSPrivacyCollectedDataType: 'NSPrivacyCollectedDataTypeName', NSPrivacyCollectedDataTypeLinked: true, NSPrivacyCollectedDataTypeTracking: false, NSPrivacyCollectedDataTypePurposes: ['NSPrivacyCollectedDataTypePurposeAppFunctionality'] },
         { NSPrivacyCollectedDataType: 'NSPrivacyCollectedDataTypeOtherFinancialInfo', NSPrivacyCollectedDataTypeLinked: true, NSPrivacyCollectedDataTypeTracking: false, NSPrivacyCollectedDataTypePurposes: ['NSPrivacyCollectedDataTypePurposeAppFunctionality'] },
         { NSPrivacyCollectedDataType: 'NSPrivacyCollectedDataTypePhotosorVideos', NSPrivacyCollectedDataTypeLinked: true, NSPrivacyCollectedDataTypeTracking: false, NSPrivacyCollectedDataTypePurposes: ['NSPrivacyCollectedDataTypePurposeAppFunctionality'] },
+        { NSPrivacyCollectedDataType: 'NSPrivacyCollectedDataTypePurchaseHistory', NSPrivacyCollectedDataTypeLinked: true, NSPrivacyCollectedDataTypeTracking: false, NSPrivacyCollectedDataTypePurposes: ['NSPrivacyCollectedDataTypePurposeAppFunctionality'] },
+        { NSPrivacyCollectedDataType: 'NSPrivacyCollectedDataTypeOtherUserContent', NSPrivacyCollectedDataTypeLinked: true, NSPrivacyCollectedDataTypeTracking: false, NSPrivacyCollectedDataTypePurposes: ['NSPrivacyCollectedDataTypePurposeAppFunctionality'] },
         { NSPrivacyCollectedDataType: 'NSPrivacyCollectedDataTypeUserID', NSPrivacyCollectedDataTypeLinked: true, NSPrivacyCollectedDataTypeTracking: false, NSPrivacyCollectedDataTypePurposes: ['NSPrivacyCollectedDataTypePurposeAppFunctionality'] },
       ],
       NSPrivacyAccessedAPITypes: [
@@ -47,7 +49,7 @@ const config: ExpoConfig = {
     },
   },
   android: {
-    package: process.env.ANDROID_PACKAGE ?? 'my.smartspend.ai',
+    package: process.env.ANDROID_PACKAGE ?? 'my.belanjabijak.app',
     adaptiveIcon: { backgroundColor: '#0F766E', foregroundImage: './assets/android-icon-foreground.png', backgroundImage: './assets/android-icon-background.png', monochromeImage: './assets/android-icon-monochrome.png' },
     permissions: ['CAMERA', 'USE_BIOMETRIC'],
     predictiveBackGestureEnabled: false,
@@ -62,10 +64,10 @@ const config: ExpoConfig = {
     'expo-web-browser',
     'expo-font',
     'expo-apple-authentication',
-    ['expo-camera', { cameraPermission: 'SmartSpend AI uses the camera to photograph receipts and invoices so their details can be recorded.', recordAudioAndroid: false }],
-    ['expo-image-picker', { photosPermission: 'SmartSpend AI lets you import receipt photos and screenshots from your library.' }],
-    ['expo-local-authentication', { faceIDPermission: 'SmartSpend AI uses Face ID to protect your financial records.' }],
-    ['react-native-document-scanner-plugin', { cameraPermission: 'SmartSpend AI uses the camera to scan receipts and invoices.' }],
+    ['expo-camera', { cameraPermission: 'Belanja Bijak uses the camera to photograph receipts and invoices so their details can be recorded.', recordAudioAndroid: false }],
+    ['expo-image-picker', { photosPermission: 'Belanja Bijak lets you import receipt photos and screenshots from your library.' }],
+    ['expo-local-authentication', { faceIDPermission: 'Belanja Bijak uses Face ID to protect your financial records.' }],
+    ['react-native-document-scanner-plugin', { cameraPermission: 'Belanja Bijak uses the camera to scan receipts and invoices.' }],
     ...(GOOGLE_IOS_URL_SCHEME ? [['@react-native-google-signin/google-signin', { iosUrlScheme: GOOGLE_IOS_URL_SCHEME }] as [string, unknown]] : []),
   ],
   experiments: { typedRoutes: false },

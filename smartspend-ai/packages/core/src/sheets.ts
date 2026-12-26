@@ -12,7 +12,7 @@ import { normaliseName } from './text';
  */
 
 export function spreadsheetTitle(workspace: Pick<Workspace, 'name'>): string {
-  return `SmartSpend AI — ${workspace.name} — Financial Records`;
+  return `Belanja Bijak — ${workspace.name} — Financial Records`;
 }
 
 export type TabName =

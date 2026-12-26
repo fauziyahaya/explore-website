@@ -21,6 +21,7 @@ import {
   updateProfile,
   // @ts-expect-error — exported from the React Native build of firebase/auth
   getReactNativePersistence,
+  revokeAccessToken,
   type Auth,
 } from 'firebase/auth';
 import { collection, deleteDoc, doc, getDoc, getDocs, getFirestore, onSnapshot, orderBy, query, setDoc, updateDoc, where, type Firestore } from 'firebase/firestore';
@@ -134,7 +135,7 @@ export class FirebaseBackend implements Backend {
       // eslint-disable-next-line @typescript-eslint/no-require-imports
       return require('@react-native-google-signin/google-signin') as typeof import('@react-native-google-signin/google-signin');
     } catch {
-      throw new BackendError('Google Sign-In requires the SmartSpend development or App Store build.', 'unsupported');
+      throw new BackendError('Google Sign-In requires the Belanja Bijak development or App Store build.', 'unsupported');
     }
   }
   async signInWithGoogle() {
@@ -148,8 +149,20 @@ export class FirebaseBackend implements Backend {
   async signOut() {
     await signOut(this.auth);
   }
-  async deleteAccount() {
-    await this.call('deleteMyAccount', { confirm: 'DELETE' });
+  async deleteAccount(opts: { includeOwnedBusinesses?: boolean } = {}) {
+    const user = this.auth.currentUser;
+    // Sign in with Apple: Apple requires apps to revoke the user's Apple tokens when the
+    // account is deleted. That needs a fresh authorisation code, so Apple asks the user once more.
+    if (user?.providerData.some((p) => p.providerId === 'apple.com')) {
+      const res = await AppleAuthentication.signInAsync({ requestedScopes: [] }).catch((e: { code?: string }) => {
+        if (e?.code === 'ERR_REQUEST_CANCELED') throw new BackendError('Account deletion cancelled.', 'cancelled');
+        throw new BackendError('Apple could not confirm your identity. Please try again.', 'auth/apple');
+      });
+      if (!res.authorizationCode) throw new BackendError('Apple could not confirm your identity. Please try again.', 'auth/apple');
+      // Revoke while the Firebase user still exists (the call is authenticated with it).
+      await revokeAccessToken(this.auth, res.authorizationCode).catch((e) => { throw mapError(e); });
+    }
+    await this.call('deleteMyAccount', { confirm: 'DELETE', includeOwnedBusinesses: opts.includeOwnedBusinesses === true });
     if (this.auth.currentUser) await deleteUser(this.auth.currentUser).catch(() => undefined);
     await AsyncStorage.removeItem(OUTBOX_KEY);
     await signOut(this.auth).catch(() => undefined);

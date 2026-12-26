@@ -1,4 +1,4 @@
-# SmartSpend AI — Intelligent Expense & Financial Management
+# Belanja Bijak — Intelligent Expense & Financial Management
 
 > *Professional accounting intelligence with the simplicity of taking a photograph.*
 

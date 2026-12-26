@@ -82,7 +82,7 @@ export default function Login() {
               </View>
             </>
           ) : (
-            <Banner tone="info" icon="info">This build is not connected to a SmartSpend backend yet, so sign-in is unavailable. You can explore every feature with sample data.</Banner>
+            <Banner tone="info" icon="info">This build is not connected to a Belanja Bijak backend yet, so sign-in is unavailable. You can explore every feature with sample data.</Banner>
           )}
 
           <View style={{ marginTop: spacing.xl, gap: spacing.sm }}>

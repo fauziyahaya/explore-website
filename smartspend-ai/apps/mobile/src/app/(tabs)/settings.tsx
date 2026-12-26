@@ -14,16 +14,27 @@ export default function Settings() {
   if (!workspace || !session) return null;
   const business = workspace.type === 'business';
 
+  const ownedBusinesses = app.workspaces.filter((w) => w.workspace.type === 'business' && !w.workspace.isSample && w.workspace.ownerUid === session.uid).map((w) => w.workspace.name);
+  const runDelete = async (includeOwnedBusinesses: boolean) => {
+    try {
+      await backend.deleteAccount({ includeOwnedBusinesses });
+      router.replace('/login');
+    } catch (e) {
+      if ((e as { code?: string }).code === 'cancelled') return;
+      Alert.alert(tr('common.error'), (e as Error).message);
+    }
+  };
   const deleteAccount = () =>
     Alert.alert(tr('settings.delete'), tr('settings.deleteConfirm'), [
       { text: tr('common.cancel'), style: 'cancel' },
-      { text: tr('settings.delete'), style: 'destructive', onPress: async () => {
-        try {
-          await backend.deleteAccount();
-          router.replace('/login');
-        } catch (e) {
-          Alert.alert(tr('common.error'), (e as Error).message);
-        }
+      { text: tr('settings.delete'), style: 'destructive', onPress: () => {
+        if (!ownedBusinesses.length) return void runDelete(false);
+        // Second, explicit confirmation: business records may have to be kept by law, and the team loses access.
+        Alert.alert(tr('settings.deleteBusinessTitle'), tr('settings.deleteBusinessConfirm').replace('{names}', ownedBusinesses.join(', ')), [
+          { text: tr('common.cancel'), style: 'cancel' },
+          { text: tr('settings.deleteBusinessExport'), onPress: () => router.push('/reports') },
+          { text: tr('settings.deleteEverything'), style: 'destructive', onPress: () => void runDelete(true) },
+        ]);
       } },
     ]);
 
@@ -94,7 +105,7 @@ export default function Settings() {
           <Row icon="trash" iconColor={t.danger} destructive title={tr('settings.delete')} onPress={deleteAccount} />
         </Card>
       </View>
-      <Text variant="caption" color={t.textSubtle} style={{ textAlign: 'center', marginTop: spacing.lg }}>SmartSpend AI 1.0 · {backend.mode === 'demo' ? 'Demo mode' : 'Connected'}</Text>
+      <Text variant="caption" color={t.textSubtle} style={{ textAlign: 'center', marginTop: spacing.lg }}>Belanja Bijak 1.0 · {backend.mode === 'demo' ? 'Demo mode' : 'Connected'}</Text>
     </Screen>
   );
 }

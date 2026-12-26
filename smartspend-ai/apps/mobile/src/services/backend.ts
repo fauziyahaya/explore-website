@@ -86,7 +86,8 @@ export interface Backend {
   signInWithApple(): Promise<void>;
   signInWithGoogle(): Promise<void>;
   signOut(): Promise<void>;
-  deleteAccount(): Promise<void>;
+  /** Deletes the account. Rejects with code 'failed-precondition' (details.reason 'owns_business') until the user also confirms deleting business workspaces they own. */
+  deleteAccount(opts?: { includeOwnedBusinesses?: boolean }): Promise<void>;
   exportMyData(): Promise<string | null>;
 
   loadProfile(uid: string): Promise<UserProfile | null>;

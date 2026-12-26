@@ -20,3 +20,4 @@ export * from './receipt/schema';
 export * from './receipt/normalise';
 export * from './receipt/ocrParser';
 export * from './receipt/toTransaction';
+export * from './receipt/empty';

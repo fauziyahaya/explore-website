@@ -1,4 +1,4 @@
-# SmartSpend AI — Verification Evidence
+# Belanja Bijak — Verification Evidence
 
 Generated 2026-10-23T12:05:09.449Z from **SAMPLE data only** (reference date 2026-10-23). Re-run with `npm run evidence`.
 
@@ -48,7 +48,7 @@ Generated 2026-10-23T12:05:09.449Z from **SAMPLE data only** (reference date 202
 
 ## 3. Google Sheets synchronisation (idempotent)
 
-Spreadsheet: “SmartSpend AI — Teratai Contoh Trading Sdn. Bhd. (Sample) — Financial Records” with tabs: Transactions, Receipt Line Items, Income Records, Expense Categories, Merchants and Brands, Monthly Budgets, Financial Summary, Audit Trail Export, Reporting Data.
+Spreadsheet: “Belanja Bijak — Teratai Contoh Trading Sdn. Bhd. (Sample) — Financial Records” with tabs: Transactions, Receipt Line Items, Income Records, Expense Categories, Merchants and Brands, Monthly Budgets, Financial Summary, Audit Trail Export, Reporting Data.
 
 | Tab | 1st sync appended | 1st sync updated | 2nd sync appended | 2nd sync updated |
 |---|---:|---:|---:|---:|

@@ -5,6 +5,7 @@ import {
   findDuplicates,
   finaliseDraft,
   formatMoney,
+  hasAiConsent,
   newId,
   validateForSave,
   type ExtractedReceipt,
@@ -19,6 +20,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Image, Modal, Pressable, View } from 'react-native';
 import { BackendError } from '../services/backend';
+import { LEGAL } from '../services/config';
 import { todayLocal } from '../services/dates';
 import { emptyExtraction } from '../services/emptyExtraction';
 import { useApp } from '../state/AppContext';
@@ -36,7 +38,7 @@ type Picker = { kind: 'category' | 'payment' | 'classification' | 'department' |
 export default function ReceiptReview() {
   const t = useTheme();
   const params = useLocalSearchParams<{ uri?: string; mimeType?: string; source?: TransactionSource }>();
-  const { backend, workspace, categories, data, session, t: tr, role, locale } = useApp();
+  const { backend, workspace, categories, data, session, t: tr, role, locale, profile, saveProfile } = useApp();
   const catMap = useCategoryMap();
   const [phase, setPhase] = useState<'extracting' | 'review' | 'saving' | 'saved' | 'error'>(params.uri ? 'extracting' : 'review');
   const [error, setError] = useState<string | null>(null);
@@ -55,8 +57,27 @@ export default function ReceiptReview() {
     setTx(draftFromExtraction({ id: newId('tx'), extraction: x, extractionId, workspace, categories, memory: data?.memory ?? undefined, uid: session.uid, now: new Date().toISOString(), source, receipt }));
   };
 
+  /**
+   * App Store Guideline 5.1.2(i): ask before a receipt image is sent to a third-party AI.
+   * Resolves once the user has chosen; declining still attaches the image but nothing goes to the AI.
+   */
+  const askAiConsent = () =>
+    new Promise<void>((resolve) => {
+      if (backend.mode !== 'firebase' || hasAiConsent(profile?.consents)) return resolve();
+      Alert.alert(tr('ai.consentTitle'), tr('ai.consentBody'), [
+        { text: tr('ai.consentManual'), style: 'cancel', onPress: () => resolve() },
+        { text: tr('ai.consentAllow'), onPress: () => {
+          const at = new Date().toISOString();
+          saveProfile({ consents: [...(profile?.consents ?? []).filter((c) => c.purpose !== 'ai_processing'), { purpose: 'ai_processing', version: LEGAL.policyVersion, grantedAt: at }] })
+            .catch(() => undefined)
+            .finally(() => resolve());
+        } },
+      ], { cancelable: false });
+    });
+
   const extract = async () => {
     if (!workspace || !params.uri) return;
+    await askAiConsent();
     setPhase('extracting');
     setError(null);
     try {

@@ -2,7 +2,7 @@
   "name": "@smartspend/functions",
   "version": "0.1.0",
   "private": true,
-  "description": "SmartSpend AI secure backend (Firebase Cloud Functions): AI extraction, transactions, approvals, audit trail, Google Sheets sync, reports.",
+  "description": "Belanja Bijak secure backend (Firebase Cloud Functions): AI extraction, transactions, approvals, audit trail, Google Sheets sync, reports.",
   "main": "lib/index.js",
   "engines": {
     "node": "22"

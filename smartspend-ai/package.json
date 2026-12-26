@@ -2,7 +2,7 @@
   "name": "smartspend-ai",
   "private": true,
   "version": "0.1.0",
-  "description": "SmartSpend AI — intelligent expense & financial management (iOS-first, Expo + Firebase)",
+  "description": "Belanja Bijak — intelligent expense & financial management (iOS-first, Expo + Firebase)",
   "workspaces": [
     "packages/*",
     "apps/*",
